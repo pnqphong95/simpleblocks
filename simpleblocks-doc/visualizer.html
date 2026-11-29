@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Blocks — Blueprint Visualizer</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --border: #e5e5ea;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --primary: #007aff;
+      --success: #16a34a;
+      --warn: #d97706;
+      --error: #dc2626;
+      --code-bg: #f9fafb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      min-height: 100vh;
+    }
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 260px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--code-bg);
+      color: var(--text);
+      outline: none;
+    }
+    textarea:focus { border-color: var(--primary); }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    button:hover { opacity: 0.85; }
+    button:active { transform: scale(0.98); }
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    select {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+    select:focus { border-color: var(--primary); }
+    .error-msg {
+      font-size: 12px;
+      color: var(--error);
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: none;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+    }
+    input[type="range"] {
+      accent-color: var(--primary);
+      width: 110px;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 440px;
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .badge.ok { background: #ecfdf5; border-color: #a7f3d0; color: var(--success); }
+    .badge.warn { background: #fffbeb; border-color: #fde68a; color: var(--warn); }
+    .badge.err { background: #fef2f2; border-color: #fecaca; color: var(--error); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Left panel: JSON Input -->
+    <div class="card">
+      <div>
+        <h1>Blueprint JSON</h1>
+        <p class="subtitle">Paste a <code>/api/v1/blueprints/generate</code> response to render.</p>
+      </div>
+      <textarea id="jsonInput" spellcheck="false"></textarea>
+      <div id="errorBox" class="error-msg"></div>
+      <div class="btn-row">
+        <button id="renderBtn" class="primary" type="button">Render</button>
+        <select id="sampleSelect" aria-label="Sample blueprint">
+          <option value="heart">Sample: Standing 3D Heart (28)</option>
+          <option value="wall">Sample: Interlocking Wall (12)</option>
+          <option value="gate">Sample: Castle Gate (27)</option>
+          <option value="fortress">Sample: Grand Fortress (74)</option>
+        </select>
+        <button id="clearBtn" type="button">Clear</button>
+      </div>
+      <div id="metricsBadges" class="badges"></div>
+    </div>
+
+    <!-- Right panel: 3D Isometric Canvas -->
+    <div class="card">
+      <div class="controls">
+        <div class="control-group">
+          <label>
+            Layer
+            <input id="layerRange" type="range" min="0" max="0" value="0" />
+            <span id="layerLabel" class="mono">0</span>
+          </label>
+          <label>
+            Zoom
+            <input id="zoomRange" type="range" min="0.5" max="2.0" step="0.05" value="1.0" />
+          </label>
+          <button id="rotateBtn" type="button">Rotate 90°</button>
+        </div>
+        <span id="hoverInfo" class="mono" style="color: var(--muted);">Hover a brick for details</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="scene"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLES = {
+      wall: {
+        status: "SOLVED",
+        placed_bricks: [
+          { id: "b1",  x: 0,  y: 0, z: 0, w: 2, d: 6, h: 1, rot: 90, color: "navy" },
+          { id: "b2",  x: 6,  y: 0, z: 0, w: 2, d: 6, h: 1, rot: 90, color: "navy" },
+          { id: "b3",  x: 4,  y: 0, z: 1, w: 2, d: 4, h: 1, rot: 90, color: "teal" },
+          { id: "b4",  x: 0,  y: 0, z: 1, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b5",  x: 2,  y: 0, z: 1, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b6",  x: 8,  y: 0, z: 1, w: 2, d: 2, h: 1, rot: 0,  color: "yellow" },
+          { id: "b7",  x: 10, y: 0, z: 1, w: 2, d: 2, h: 1, rot: 0,  color: "yellow" },
+          { id: "b8",  x: 0,  y: 0, z: 2, w: 2, d: 6, h: 1, rot: 90, color: "peach" },
+          { id: "b9",  x: 6,  y: 0, z: 2, w: 2, d: 6, h: 1, rot: 90, color: "peach" },
+          { id: "b10", x: 4,  y: 0, z: 3, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b11", x: 2,  y: 0, z: 3, w: 2, d: 2, h: 1, rot: 0,  color: "purple" },
+          { id: "b12", x: 8,  y: 0, z: 3, w: 2, d: 2, h: 1, rot: 0,  color: "purple" }
+        ],
+        physics_report: { overlaps: 0, bom_compliant: true, connected_components: 1, min_support_ratio: 1.0 },
+        metrics: { solve_ms: 16, layers: 4 },
+        repair_hint: null
+      },
+      gate: {
+        status: "SOLVED",
+        placed_bricks: [
+          { id: "b1",  x: 0, y: 0, z: 0, w: 2, d: 6, h: 1, rot: 0,  color: "navy" },
+          { id: "b2",  x: 6, y: 0, z: 0, w: 2, d: 6, h: 1, rot: 0,  color: "navy" },
+          { id: "b3",  x: 0, y: 0, z: 1, w: 2, d: 4, h: 1, rot: 0,  color: "teal" },
+          { id: "b4",  x: 6, y: 2, z: 1, w: 2, d: 4, h: 1, rot: 0,  color: "white" },
+          { id: "b5",  x: 0, y: 4, z: 1, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b6",  x: 6, y: 0, z: 1, w: 2, d: 2, h: 1, rot: 0,  color: "yellow" },
+          { id: "b7",  x: 0, y: 0, z: 2, w: 2, d: 6, h: 1, rot: 0,  color: "peach" },
+          { id: "b8",  x: 6, y: 0, z: 2, w: 2, d: 6, h: 1, rot: 0,  color: "peach" },
+          { id: "b9",  x: 0, y: 2, z: 3, w: 2, d: 4, h: 1, rot: 90, color: "teal" },
+          { id: "b10", x: 4, y: 2, z: 3, w: 2, d: 4, h: 1, rot: 90, color: "teal" },
+          { id: "b11", x: 0, y: 0, z: 3, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b12", x: 4, y: 0, z: 3, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b13", x: 0, y: 4, z: 3, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b14", x: 4, y: 4, z: 3, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b15", x: 2, y: 0, z: 4, w: 2, d: 4, h: 1, rot: 90, color: "teal" },
+          { id: "b16", x: 2, y: 4, z: 4, w: 2, d: 4, h: 1, rot: 90, color: "teal" },
+          { id: "b17", x: 2, y: 2, z: 4, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b18", x: 0, y: 0, z: 4, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b19", x: 6, y: 0, z: 4, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b20", x: 0, y: 2, z: 4, w: 2, d: 2, h: 1, rot: 0,  color: "yellow" },
+          { id: "b21", x: 6, y: 2, z: 4, w: 2, d: 2, h: 1, rot: 0,  color: "yellow" },
+          { id: "b22", x: 0, y: 4, z: 4, w: 2, d: 2, h: 1, rot: 0,  color: "purple" },
+          { id: "b23", x: 6, y: 4, z: 4, w: 2, d: 2, h: 1, rot: 0,  color: "purple" },
+          { id: "b24", x: 0, y: 4, z: 5, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b25", x: 6, y: 4, z: 5, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b26", x: 0, y: 0, z: 5, w: 2, d: 2, h: 1, rot: 0,  color: "purple" },
+          { id: "b27", x: 6, y: 0, z: 5, w: 2, d: 2, h: 1, rot: 0,  color: "purple" }
+        ],
+        physics_report: { overlaps: 0, bom_compliant: true, connected_components: 1, min_support_ratio: 0.5 },
+        metrics: { solve_ms: 17, layers: 6 },
+        repair_hint: null
+      },
+      heart: {
+        status: "SOLVED",
+        placed_bricks: [
+          { id: "b1",  x: 2,  y: 0, z: 0, w: 2, d: 6, h: 1, rot: 90, color: "navy" },
+          { id: "b2",  x: 8,  y: 0, z: 0, w: 2, d: 6, h: 1, rot: 90, color: "navy" },
+          { id: "b3",  x: 6,  y: 0, z: 1, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b4",  x: 4,  y: 0, z: 2, w: 2, d: 4, h: 1, rot: 90, color: "teal" },
+          { id: "b5",  x: 8,  y: 0, z: 2, w: 2, d: 4, h: 1, rot: 90, color: "teal" },
+          { id: "b6",  x: 2,  y: 0, z: 3, w: 2, d: 6, h: 1, rot: 90, color: "peach" },
+          { id: "b7",  x: 8,  y: 0, z: 3, w: 2, d: 6, h: 1, rot: 90, color: "peach" },
+          { id: "b8",  x: 4,  y: 0, z: 4, w: 2, d: 4, h: 1, rot: 90, color: "teal" },
+          { id: "b9",  x: 8,  y: 0, z: 4, w: 2, d: 4, h: 1, rot: 90, color: "teal" },
+          { id: "b10", x: 0,  y: 0, z: 4, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b11", x: 12, y: 0, z: 4, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b12", x: 2,  y: 0, z: 5, w: 2, d: 6, h: 1, rot: 90, color: "peach" },
+          { id: "b13", x: 8,  y: 0, z: 5, w: 2, d: 6, h: 1, rot: 90, color: "peach" },
+          { id: "b14", x: 0,  y: 0, z: 5, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b15", x: 14, y: 0, z: 5, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b16", x: 6,  y: 0, z: 6, w: 2, d: 4, h: 1, rot: 90, color: "teal" },
+          { id: "b17", x: 2,  y: 0, z: 6, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b18", x: 10, y: 0, z: 6, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b19", x: 0,  y: 0, z: 6, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b20", x: 14, y: 0, z: 6, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b21", x: 0,  y: 0, z: 7, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b22", x: 4,  y: 0, z: 7, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b23", x: 10, y: 0, z: 7, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b24", x: 14, y: 0, z: 7, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b25", x: 2,  y: 0, z: 7, w: 2, d: 2, h: 1, rot: 0,  color: "yellow" },
+          { id: "b26", x: 12, y: 0, z: 7, w: 2, d: 2, h: 1, rot: 0,  color: "yellow" },
+          { id: "b27", x: 2,  y: 0, z: 8, w: 2, d: 2, h: 1, rot: 0,  color: "purple" },
+          { id: "b28", x: 12, y: 0, z: 8, w: 2, d: 2, h: 1, rot: 0,  color: "purple" }
+        ],
+        physics_report: { overlaps: 0, bom_compliant: true, connected_components: 1, min_support_ratio: 0.5 },
+        metrics: { solve_ms: 22, layers: 9 },
+        repair_hint: null
+      },
+      fortress: {
+        status: "SOLVED",
+        placed_bricks: [
+          { id: "b1",  x: 0,  y: 2,  z: 0, w: 2, d: 6, h: 1, rot: 0,  color: "peach" },
+          { id: "b2",  x: 14, y: 2,  z: 0, w: 2, d: 6, h: 1, rot: 0,  color: "peach" },
+          { id: "b3",  x: 0,  y: 0,  z: 0, w: 2, d: 6, h: 1, rot: 90, color: "navy" },
+          { id: "b4",  x: 10, y: 0,  z: 0, w: 2, d: 6, h: 1, rot: 90, color: "navy" },
+          { id: "b5",  x: 0,  y: 10, z: 0, w: 2, d: 6, h: 1, rot: 90, color: "navy" },
+          { id: "b6",  x: 10, y: 10, z: 0, w: 2, d: 6, h: 1, rot: 90, color: "navy" },
+          { id: "b7",  x: 6,  y: 10, z: 0, w: 2, d: 4, h: 1, rot: 90, color: "teal" },
+          { id: "b8",  x: 0,  y: 8,  z: 0, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b9",  x: 14, y: 8,  z: 0, w: 2, d: 2, h: 1, rot: 0,  color: "yellow" },
+          { id: "b10", x: 0,  y: 6,  z: 1, w: 2, d: 6, h: 1, rot: 0,  color: "peach" },
+          { id: "b11", x: 14, y: 6,  z: 1, w: 2, d: 6, h: 1, rot: 0,  color: "peach" },
+          { id: "b12", x: 6,  y: 10, z: 1, w: 2, d: 6, h: 1, rot: 90, color: "peach" },
+          { id: "b13", x: 0,  y: 0,  z: 1, w: 2, d: 6, h: 1, rot: 0,  color: "navy" },
+          { id: "b14", x: 14, y: 0,  z: 1, w: 2, d: 6, h: 1, rot: 0,  color: "navy" },
+          { id: "b15", x: 2,  y: 10, z: 1, w: 2, d: 4, h: 1, rot: 90, color: "teal" },
+          { id: "b16", x: 2,  y: 0,  z: 1, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b17", x: 10, y: 0,  z: 1, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b18", x: 12, y: 10, z: 1, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b19", x: 0,  y: 0,  z: 2, w: 2, d: 6, h: 1, rot: 90, color: "peach" },
+          { id: "b20", x: 10, y: 0,  z: 2, w: 2, d: 6, h: 1, rot: 90, color: "peach" },
+          { id: "b21", x: 0,  y: 10, z: 2, w: 2, d: 6, h: 1, rot: 90, color: "navy" },
+          { id: "b22", x: 10, y: 10, z: 2, w: 2, d: 6, h: 1, rot: 90, color: "navy" },
+          { id: "b23", x: 0,  y: 2,  z: 2, w: 2, d: 4, h: 1, rot: 0,  color: "teal" },
+          { id: "b24", x: 14, y: 2,  z: 2, w: 2, d: 4, h: 1, rot: 0,  color: "teal" },
+          { id: "b25", x: 0,  y: 6,  z: 2, w: 2, d: 4, h: 1, rot: 0,  color: "white" },
+          { id: "b26", x: 14, y: 6,  z: 2, w: 2, d: 4, h: 1, rot: 0,  color: "white" },
+          { id: "b27", x: 6,  y: 10, z: 2, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b28", x: 4,  y: 10, z: 3, w: 2, d: 6, h: 1, rot: 90, color: "peach" },
+          { id: "b29", x: 10, y: 10, z: 3, w: 2, d: 6, h: 1, rot: 90, color: "peach" },
+          { id: "b30", x: 0,  y: 4,  z: 3, w: 2, d: 6, h: 1, rot: 0,  color: "navy" },
+          { id: "b31", x: 14, y: 4,  z: 3, w: 2, d: 6, h: 1, rot: 0,  color: "navy" },
+          { id: "b32", x: 0,  y: 0,  z: 3, w: 2, d: 4, h: 1, rot: 90, color: "teal" },
+          { id: "b33", x: 8,  y: 0,  z: 3, w: 2, d: 4, h: 1, rot: 90, color: "teal" },
+          { id: "b34", x: 4,  y: 0,  z: 3, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b35", x: 12, y: 0,  z: 3, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b36", x: 0,  y: 10, z: 3, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b37", x: 0,  y: 2,  z: 3, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b38", x: 14, y: 2,  z: 3, w: 2, d: 2, h: 1, rot: 0,  color: "yellow" },
+          { id: "b39", x: 0,  y: 2,  z: 4, w: 2, d: 6, h: 1, rot: 0,  color: "peach" },
+          { id: "b40", x: 14, y: 2,  z: 4, w: 2, d: 6, h: 1, rot: 0,  color: "peach" },
+          { id: "b41", x: 8,  y: 0,  z: 4, w: 2, d: 6, h: 1, rot: 90, color: "peach" },
+          { id: "b42", x: 0,  y: 10, z: 4, w: 2, d: 6, h: 1, rot: 90, color: "peach" },
+          { id: "b43", x: 2,  y: 0,  z: 4, w: 2, d: 6, h: 1, rot: 90, color: "navy" },
+          { id: "b44", x: 10, y: 10, z: 4, w: 2, d: 6, h: 1, rot: 90, color: "navy" },
+          { id: "b45", x: 6,  y: 10, z: 4, w: 2, d: 4, h: 1, rot: 90, color: "teal" },
+          { id: "b46", x: 14, y: 8,  z: 4, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b47", x: 0,  y: 8,  z: 4, w: 2, d: 2, h: 1, rot: 0,  color: "yellow" },
+          { id: "b48", x: 0,  y: 0,  z: 4, w: 2, d: 2, h: 1, rot: 0,  color: "purple" },
+          { id: "b49", x: 14, y: 0,  z: 4, w: 2, d: 2, h: 1, rot: 0,  color: "purple" },
+          { id: "b50", x: 0,  y: 0,  z: 5, w: 2, d: 6, h: 1, rot: 90, color: "peach" },
+          { id: "b51", x: 10, y: 0,  z: 5, w: 2, d: 6, h: 1, rot: 90, color: "peach" },
+          { id: "b52", x: 0,  y: 10, z: 5, w: 2, d: 6, h: 1, rot: 90, color: "peach" },
+          { id: "b53", x: 10, y: 10, z: 5, w: 2, d: 6, h: 1, rot: 90, color: "peach" },
+          { id: "b54", x: 0,  y: 4,  z: 5, w: 2, d: 4, h: 1, rot: 0,  color: "teal" },
+          { id: "b55", x: 14, y: 4,  z: 5, w: 2, d: 4, h: 1, rot: 0,  color: "teal" },
+          { id: "b56", x: 6,  y: 0,  z: 5, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b57", x: 0,  y: 0,  z: 6, w: 2, d: 4, h: 1, rot: 90, color: "teal" },
+          { id: "b58", x: 8,  y: 0,  z: 6, w: 2, d: 4, h: 1, rot: 90, color: "teal" },
+          { id: "b59", x: 4,  y: 0,  z: 6, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b60", x: 12, y: 0,  z: 6, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b61", x: 0,  y: 10, z: 6, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b62", x: 12, y: 10, z: 6, w: 2, d: 4, h: 1, rot: 90, color: "white" },
+          { id: "b63", x: 0,  y: 0,  z: 7, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b64", x: 14, y: 0,  z: 7, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b65", x: 0,  y: 10, z: 7, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b66", x: 14, y: 10, z: 7, w: 2, d: 2, h: 1, rot: 0,  color: "red" },
+          { id: "b67", x: 2,  y: 0,  z: 7, w: 2, d: 2, h: 1, rot: 0,  color: "yellow" },
+          { id: "b68", x: 12, y: 0,  z: 7, w: 2, d: 2, h: 1, rot: 0,  color: "yellow" },
+          { id: "b69", x: 2,  y: 10, z: 7, w: 2, d: 2, h: 1, rot: 0,  color: "yellow" },
+          { id: "b70", x: 12, y: 10, z: 7, w: 2, d: 2, h: 1, rot: 0,  color: "yellow" },
+          { id: "b71", x: 0,  y: 0,  z: 8, w: 2, d: 2, h: 1, rot: 0,  color: "purple" },
+          { id: "b72", x: 14, y: 0,  z: 8, w: 2, d: 2, h: 1, rot: 0,  color: "purple" },
+          { id: "b73", x: 0,  y: 10, z: 8, w: 2, d: 2, h: 1, rot: 0,  color: "purple" },
+          { id: "b74", x: 14, y: 10, z: 8, w: 2, d: 2, h: 1, rot: 0,  color: "purple" }
+        ],
+        physics_report: { overlaps: 0, bom_compliant: true, connected_components: 1, min_support_ratio: 0.5 },
+        metrics: { solve_ms: 30, layers: 9 },
+        repair_hint: null
+      }
+    };
+
+    const KNOWN_COLORS = {
+      navy:   { top: "#243B6B", left: "#1B2A4A", right: "#121D35", stud: "#2D4982" },
+      peach:  { top: "#F7CBA4", left: "#E8AC7A", right: "#D4935E", stud: "#FAD7B8" },
+      teal:   { top: "#287296", left: "#1F5B78", right: "#16445B", stud: "#3286AE" },
+      white:  { top: "#F7F5EE", left: "#E4E0D5", right: "#CFCAC0", stud: "#FFFFFF" },
+      red:    { top: "#EB3648", left: "#D92638", right: "#B51B2A", stud: "#F54E5F" },
+      yellow: { top: "#F9E682", left: "#EAD25E", right: "#D4BA42", stud: "#FDF0A3" },
+      purple: { top: "#7D6CA3", left: "#6A5A8C", right: "#534572", stud: "#8F7EB5" },
+      blue:   { top: "#3B82F6", left: "#2563EB", right: "#1D4ED8", stud: "#60A5FA" },
+      green:  { top: "#22C55E", left: "#16A34A", right: "#15803D", stud: "#4ADE80" },
+      orange: { top: "#FB923C", left: "#F97316", right: "#EA580C", stud: "#FDBA74" },
+      black:  { top: "#3F3F46", left: "#27272A", right: "#18181B", stud: "#52525B" },
+      gray:   { top: "#A1A1AA", left: "#71717A", right: "#52525B", stud: "#D4D4D8" }
+    };
+
+    function getBrickPalette(name) {
+      const key = String(name || "").toLowerCase().trim();
+      if (KNOWN_COLORS[key]) return KNOWN_COLORS[key];
+      let hash = 0;
+      for (let i = 0; i < key.length; i++) hash = key.charCodeAt(i) + ((hash << 5) - hash);
+      const hue = Math.abs(hash) % 360;
+      return {
+        top:   `hsl(${hue}, 65%, 60%)`,
+        left:  `hsl(${hue}, 65%, 50%)`,
+        right: `hsl(${hue}, 65%, 38%)`,
+        stud:  `hsl(${hue}, 70%, 68%)`
+      };
+    }
+
+    const jsonInput = document.getElementById("jsonInput");
+    const errorBox = document.getElementById("errorBox");
+    const metricsBadges = document.getElementById("metricsBadges");
+    const layerRange = document.getElementById("layerRange");
+    const layerLabel = document.getElementById("layerLabel");
+    const zoomRange = document.getElementById("zoomRange");
+    const rotateBtn = document.getElementById("rotateBtn");
+    const hoverInfo = document.getElementById("hoverInfo");
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+
+    let bricks = [];
+    let bounds = { minX: 0, maxX: 1, minY: 0, maxY: 1, maxZ: 0 };
+    let maxLayer = 0;
+    let zoom = 1.0;
+    let viewAngle = 0;
+    let hoveredId = null;
+    let hitPolygons = [];
+
+    function worldDims(b) {
+      return b.rot === 90 ? { sx: b.d, sy: b.w } : { sx: b.w, sy: b.d };
+    }
+
+    function computeBounds(list) {
+      if (!list.length) return { minX: 0, maxX: 4, minY: 0, maxY: 4, maxZ: 0 };
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, maxZ = 0;
+      for (const b of list) {
+        const { sx, sy } = worldDims(b);
+        minX = Math.min(minX, b.x);
+        maxX = Math.max(maxX, b.x + sx);
+        minY = Math.min(minY, b.y);
+        maxY = Math.max(maxY, b.y + sy);
+        maxZ = Math.max(maxZ, b.z + b.h - 1);
+      }
+      return { minX, maxX, minY, maxY, maxZ };
+    }
+
+    function rotatePoint(x, y) {
+      const cx = (bounds.minX + bounds.maxX) / 2;
+      const cy = (bounds.minY + bounds.maxY) / 2;
+      const dx = x - cx, dy = y - cy;
+      if (viewAngle === 0) return { x: dx, y: dy };
+      if (viewAngle === 1) return { x: -dy, y: dx };
+      if (viewAngle === 2) return { x: -dx, y: -dy };
+      return { x: dy, y: -dx };
+    }
+
+    function isoProject(rx, ry, z, unit, originX, originY) {
+      return {
+        x: originX + (rx - ry) * unit * 0.866,
+        y: originY + (rx + ry) * unit * 0.5 - z * unit * 1.15
+      };
+    }
+
+    function drawPoly(pts, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+    }
+
+    function drawStud(cx, cy, zTop, unit, originX, originY, colors, stroke) {
+      const r = unit * 0.28;
+      const base = isoProject(cx, cy, zTop, unit, originX, originY);
+      const top = isoProject(cx, cy, zTop + 0.19, unit, originX, originY);
+      const rx = r * 1.15, ry = r * 0.66;
+
+      ctx.beginPath();
+      ctx.ellipse(base.x, base.y, rx, ry, 0, 0, Math.PI);
+      ctx.lineTo(top.x - rx, top.y);
+      ctx.ellipse(top.x, top.y, rx, ry, 0, Math.PI, 0, true);
+      ctx.closePath();
+      ctx.fillStyle = colors.left;
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 0.75;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(top.x, top.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = colors.stud;
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const spanX = Math.max(1, bounds.maxX - bounds.minX);
+      const spanY = Math.max(1, bounds.maxY - bounds.minY);
+      const spanZ = Math.max(1, bounds.maxZ + 1);
+      const baseUnit = Math.min(
+        rect.width / ((spanX + spanY) * 1.15),
+        rect.height / ((spanX + spanY) * 0.55 + spanZ * 1.6),
+        38
+      );
+      const unit = baseUnit * zoom;
+      const originX = rect.width / 2;
+      const originY = rect.height * 0.5 + (spanZ * unit * 0.55);
+
+      // Baseplate grid
+      ctx.strokeStyle = "rgba(0,0,0,0.08)";
+      ctx.lineWidth = 1;
+      for (let gx = bounds.minX; gx <= bounds.maxX; gx++) {
+        const a = rotatePoint(gx, bounds.minY), b = rotatePoint(gx, bounds.maxY);
+        const p1 = isoProject(a.x, a.y, 0, unit, originX, originY);
+        const p2 = isoProject(b.x, b.y, 0, unit, originX, originY);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      }
+      for (let gy = bounds.minY; gy <= bounds.maxY; gy++) {
+        const a = rotatePoint(bounds.minX, gy), b = rotatePoint(bounds.maxX, gy);
+        const p1 = isoProject(a.x, a.y, 0, unit, originX, originY);
+        const p2 = isoProject(b.x, b.y, 0, unit, originX, originY);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      }
+
+      const visible = bricks.filter(b => b.z <= maxLayer).map(b => {
+        const { sx, sy } = worldDims(b);
+        const c1 = rotatePoint(b.x, b.y);
+        const c2 = rotatePoint(b.x + sx, b.y + sy);
+        const minX = Math.min(c1.x, c2.x), maxX = Math.max(c1.x, c2.x);
+        const minY = Math.min(c1.y, c2.y), maxY = Math.max(c1.y, c2.y);
+        return { b, minX, maxX, minY, maxY, depth: b.z * 1000 + (minX + maxX) / 2 + (minY + maxY) / 2 };
+      });
+      visible.sort((a, b) => a.depth - b.depth);
+      hitPolygons = [];
+
+      for (const item of visible) {
+        const { b, minX, maxX, minY, maxY } = item;
+        const z0 = b.z, z1 = b.z + b.h;
+        const colors = getBrickPalette(b.color);
+        const stroke = b.id === hoveredId ? "#007AFF" : "rgba(0,0,0,0.25)";
+
+        const p000 = isoProject(minX, minY, z0, unit, originX, originY);
+        const p100 = isoProject(maxX, minY, z0, unit, originX, originY);
+        const p110 = isoProject(maxX, maxY, z0, unit, originX, originY);
+        const p010 = isoProject(minX, maxY, z0, unit, originX, originY);
+        const p001 = isoProject(minX, minY, z1, unit, originX, originY);
+        const p101 = isoProject(maxX, minY, z1, unit, originX, originY);
+        const p111 = isoProject(maxX, maxY, z1, unit, originX, originY);
+        const p011 = isoProject(minX, maxY, z1, unit, originX, originY);
+
+        drawPoly([p011, p111, p110, p010], colors.left, stroke);
+        drawPoly([p101, p111, p110, p100], colors.right, stroke);
+        drawPoly([p001, p101, p111, p011], colors.top, stroke);
+
+        const { sx, sy } = worldDims(b);
+        const studs = [];
+        for (let ix = 0; ix < sx; ix++) {
+          for (let iy = 0; iy < sy; iy++) {
+            const rp = rotatePoint(b.x + ix + 0.5, b.y + iy + 0.5);
+            studs.push({ rx: rp.x, ry: rp.y, d: rp.x + rp.y });
+          }
+        }
+        studs.sort((s1, s2) => s1.d - s2.d);
+        for (const s of studs) drawStud(s.rx, s.ry, z1, unit, originX, originY, colors, stroke);
+
+        hitPolygons.push({ b, poly: [p001, p101, p100, p110, p010, p011] });
+      }
+    }
+
+    function renderFromText() {
+      errorBox.style.display = "none";
+      metricsBadges.innerHTML = "";
+      try {
+        const data = JSON.parse(jsonInput.value);
+        const list = Array.isArray(data) ? data : data.placed_bricks;
+        if (!Array.isArray(list)) throw new Error("Expected JSON with a 'placed_bricks' array.");
+
+        // Auto-prettify JSON in the textarea
+        const formatted = JSON.stringify(data, null, 2);
+        if (jsonInput.value !== formatted) {
+          jsonInput.value = formatted;
+        }
+
+        bricks = list;
+        bounds = computeBounds(bricks);
+        maxLayer = bounds.maxZ;
+        layerRange.max = bounds.maxZ;
+        layerRange.value = bounds.maxZ;
+        layerLabel.textContent = bounds.maxZ === 0 ? "0" : `0–${bounds.maxZ}`;
+
+        const badges = [];
+        if (data.status) {
+          const cls = data.status === "SOLVED" ? "ok" : (data.status === "UNSAT_RETRY" ? "warn" : "err");
+          badges.push(`<span class="badge ${cls}">${data.status}</span>`);
+        }
+        badges.push(`<span class="badge">${bricks.length} bricks</span>`);
+        if (data.metrics) {
+          badges.push(`<span class="badge">${data.metrics.solve_ms} ms</span>`);
+          badges.push(`<span class="badge">${data.metrics.layers} layers</span>`);
+        }
+        if (data.physics_report) {
+          const pr = data.physics_report;
+          badges.push(`<span class="badge">overlaps: ${pr.overlaps}</span>`);
+          badges.push(`<span class="badge">support: ${pr.min_support_ratio}</span>`);
+          badges.push(`<span class="badge">components: ${pr.connected_components}</span>`);
+        }
+        metricsBadges.innerHTML = badges.join("");
+        draw();
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.style.display = "block";
+      }
+    }
+
+    function pointInPoly(pt, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
+        if (((yi > pt.y) !== (yj > pt.y)) && (pt.x < (xj - xi) * (pt.y - yi) / (yj - yi) + xi)) {
+          inside = !inside;
+        }
+      }
+      return inside;
+    }
+
+    canvas.addEventListener("mousemove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const pt = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      let found = null;
+      for (let i = hitPolygons.length - 1; i >= 0; i--) {
+        if (pointInPoly(pt, hitPolygons[i].poly)) { found = hitPolygons[i].b; break; }
+      }
+      const nextId = found ? found.id : null;
+      if (nextId !== hoveredId) {
+        hoveredId = nextId;
+        hoverInfo.textContent = found
+          ? `${found.id} · ${found.w}×${found.d}×${found.h} (rot ${found.rot}°) ${found.color} @ (${found.x},${found.y},${found.z})`
+          : "Hover a brick for details";
+        draw();
+      }
+    });
+
+    canvas.addEventListener("mouseleave", () => {
+      if (hoveredId !== null) {
+        hoveredId = null;
+        hoverInfo.textContent = "Hover a brick for details";
+        draw();
+      }
+    });
+
+    layerRange.addEventListener("input", () => {
+      maxLayer = Number(layerRange.value);
+      layerLabel.textContent = maxLayer === 0 ? "0" : `0–${maxLayer}`;
+      draw();
+    });
+
+    zoomRange.addEventListener("input", () => {
+      zoom = Number(zoomRange.value);
+      draw();
+    });
+
+    rotateBtn.addEventListener("click", () => {
+      viewAngle = (viewAngle + 1) % 4;
+      draw();
+    });
+
+    const sampleSelect = document.getElementById("sampleSelect");
+    document.getElementById("renderBtn").addEventListener("click", renderFromText);
+    jsonInput.addEventListener("paste", () => setTimeout(renderFromText, 0));
+    sampleSelect.addEventListener("change", () => {
+      jsonInput.value = JSON.stringify(SAMPLES[sampleSelect.value], null, 2);
+      renderFromText();
+    });
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      jsonInput.value = "";
+      bricks = [];
+      metricsBadges.innerHTML = "";
+      errorBox.style.display = "none";
+      draw();
+    });
+
+    window.addEventListener("resize", draw);
+
+    // Initialize with default sample
+    jsonInput.value = JSON.stringify(SAMPLES[sampleSelect.value], null, 2);
+    renderFromText();
+  </script>
+</body>
+</html>
