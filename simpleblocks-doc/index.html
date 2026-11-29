@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Blocks — Play Beyond the Box</title>
+  <meta name="description" content="Turn any mixed bin of studded bricks into real, sturdy creations you can actually build together." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      background-color: #F5F5F7;
+      color: #1D1D1F;
+      -webkit-font-smoothing: antialiased;
+    }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+  </style>
+</head>
+<body class="selection:bg-[#007AFF]/15 selection:text-[#007AFF]">
+
+  <!-- Sticky Navigation -->
+  <header class="sticky top-0 z-40 glass-nav border-b border-black/[0.06]">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-[11px] bg-gradient-to-b from-[#0A84FF] to-[#007AFF] flex items-center justify-center text-white shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="9" width="18" height="11" rx="2.5" />
+            <path d="M7 9V6.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V9" />
+            <path d="M13 9V6.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V9" />
+          </svg>
+        </div>
+        <span class="text-[17px] font-bold tracking-tight">Simple Blocks</span>
+      </a>
+      <nav class="hidden sm:flex items-center gap-7 text-[14px] font-medium text-[#6E6E73]">
+        <a href="#why" class="hover:text-[#1D1D1F] transition">Why Simple Blocks</a>
+        <a href="#for-who" class="hover:text-[#1D1D1F] transition">Who It's For</a>
+        <a href="#journey" class="hover:text-[#1D1D1F] transition">How It Feels</a>
+      </nav>
+      <a href="#early-access" class="px-4 py-2 rounded-full bg-[#007AFF] hover:bg-[#0062CC] text-white text-[13px] font-semibold transition shadow-sm">
+        Get Early Access
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="max-w-6xl mx-auto px-6 pt-16 pb-20 sm:pt-24 sm:pb-28 text-center">
+    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#007AFF]/10 text-[#007AFF] text-xs font-semibold mb-6">
+      Play Beyond the Box
+    </div>
+    <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-[#1D1D1F] max-w-3xl mx-auto leading-[1.08]">
+      Every brick you own, ready to build something new.
+    </h1>
+    <p class="mt-6 text-lg sm:text-xl text-[#6E6E73] max-w-2xl mx-auto leading-relaxed">
+      Simple Blocks turns any mixed pile of studded bricks—from any brand, in any color—into real, sturdy creations you can actually build together.
+    </p>
+    <div class="mt-9 flex flex-wrap items-center justify-center gap-3.5">
+      <a href="#early-access" class="px-7 py-3.5 rounded-full bg-[#007AFF] hover:bg-[#0062CC] text-white text-[15px] font-semibold transition shadow-sm">
+        Join the Waitlist
+      </a>
+      <a href="#why" class="px-7 py-3.5 rounded-full bg-white hover:bg-black/[0.03] text-[#1D1D1F] text-[15px] font-semibold border border-black/[0.08] transition">
+        Explore the Vision
+      </a>
+    </div>
+
+    <!-- Minimalist Tactile Brick Visual -->
+    <div class="mt-16 max-w-3xl mx-auto bg-white rounded-[32px] p-8 sm:p-12 shadow-[0_20px_50px_rgba(0,0,0,0.06)] border border-black/[0.05]">
+      <svg viewBox="0 0 640 220" class="w-full h-auto">
+        <!-- Soft Base Shadow -->
+        <ellipse cx="320" cy="196" rx="220" ry="12" fill="rgba(0,0,0,0.05)" />
+        <!-- Bottom Layer: Navy 2x6 -->
+        <g>
+          <rect x="140" y="138" width="176" height="46" rx="8" fill="#1E3A8A" />
+          <rect x="158" y="128" width="24" height="10" rx="3" fill="#1E3A8A" />
+          <rect x="200" y="128" width="24" height="10" rx="3" fill="#1E3A8A" />
+          <rect x="242" y="128" width="24" height="10" rx="3" fill="#1E3A8A" />
+          <rect x="284" y="128" width="24" height="10" rx="3" fill="#1E3A8A" />
+        </g>
+        <!-- Bottom Layer: Teal 2x4 -->
+        <g>
+          <rect x="324" y="138" width="176" height="46" rx="8" fill="#0D9488" />
+          <rect x="342" y="128" width="24" height="10" rx="3" fill="#0D9488" />
+          <rect x="384" y="128" width="24" height="10" rx="3" fill="#0D9488" />
+          <rect x="426" y="128" width="24" height="10" rx="3" fill="#0D9488" />
+          <rect x="468" y="128" width="24" height="10" rx="3" fill="#0D9488" />
+        </g>
+        <!-- Bridging Layer: Warm Orange -->
+        <g>
+          <rect x="224" y="88" width="192" height="46" rx="8" fill="#FB923C" />
+          <rect x="242" y="78" width="24" height="10" rx="3" fill="#FB923C" />
+          <rect x="284" y="78" width="24" height="10" rx="3" fill="#FB923C" />
+          <rect x="326" y="78" width="24" height="10" rx="3" fill="#FB923C" />
+          <rect x="368" y="78" width="24" height="10" rx="3" fill="#FB923C" />
+        </g>
+        <!-- Top Accent: System Blue -->
+        <g>
+          <rect x="272" y="38" width="96" height="46" rx="8" fill="#007AFF" />
+          <rect x="290" y="28" width="24" height="10" rx="3" fill="#007AFF" />
+          <rect x="328" y="28" width="24" height="10" rx="3" fill="#007AFF" />
+        </g>
+      </svg>
+      <p class="mt-4 text-xs font-medium text-[#8E8E93]">
+        Brand-agnostic. Solidly interlocked. Made for the bricks you already have.
+      </p>
+    </div>
+  </section>
+
+  <!-- Why Simple Blocks -->
+  <section id="why" class="max-w-6xl mx-auto px-6 py-16">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">Built for real play, not frustration.</h2>
+      <p class="mt-3 text-[16px] text-[#6E6E73]">
+        No lost instruction booklets. No hunting for a rare piece you don't own. Just open play that works every time.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white rounded-[24px] p-7 border border-black/[0.05] shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-3">
+        <div class="w-11 h-11 rounded-2xl bg-[#007AFF]/10 text-[#007AFF] flex items-center justify-center text-xl">🧱</div>
+        <h3 class="text-lg font-bold">Any Brand Welcome</h3>
+        <p class="text-[15px] text-[#6E6E73] leading-relaxed">
+          Classic bricks, jumbo toddler blocks, or mixed family bins—Simple Blocks works with the pieces you already own.
+        </p>
+      </div>
+      <div class="bg-white rounded-[24px] p-7 border border-black/[0.05] shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-3">
+        <div class="w-11 h-11 rounded-2xl bg-[#34C759]/12 text-[#248A3D] flex items-center justify-center text-xl">✓</div>
+        <h3 class="text-lg font-bold">Zero Missing Pieces</h3>
+        <p class="text-[15px] text-[#6E6E73] leading-relaxed">
+          Every build is crafted exclusively from your bin. If you have 20 blue bricks and 12 orange ones, that's all you'll ever need.
+        </p>
+      </div>
+      <div class="bg-white rounded-[24px] p-7 border border-black/[0.05] shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-3">
+        <div class="w-11 h-11 rounded-2xl bg-[#FF9500]/12 text-[#B25000] flex items-center justify-center text-xl">✨</div>
+        <h3 class="text-lg font-bold">Sturdy by Design</h3>
+        <p class="text-[15px] text-[#6E6E73] leading-relaxed">
+          Creations aren't just pretty—they lock together cleanly so kids can pick them up, play with them, and rebuild again.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Who It's For -->
+  <section id="for-who" class="max-w-6xl mx-auto px-6 py-16">
+    <div class="bg-white rounded-[32px] p-8 sm:p-12 border border-black/[0.05] shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+      <div class="max-w-xl mb-10">
+        <p class="text-xs font-bold uppercase tracking-wider text-[#007AFF]">Who It's For</p>
+        <h2 class="mt-2 text-3xl font-bold tracking-tight">Made for builders everywhere.</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="p-6 rounded-2xl bg-[#F5F5F7] space-y-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#007AFF]">Families &amp; Kids</p>
+          <h3 class="text-base font-bold">Turn the toy bin into a studio</h3>
+          <p class="text-sm text-[#6E6E73] leading-relaxed">
+            Give rainy afternoons a spark—fresh, age-friendly builds tailored to the exact bricks on your living room floor.
+          </p>
+        </div>
+        <div class="p-6 rounded-2xl bg-[#F5F5F7] space-y-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#34C759]">Schools &amp; STEM</p>
+          <h3 class="text-base font-bold">Unlock every classroom kit</h3>
+          <p class="text-sm text-[#6E6E73] leading-relaxed">
+            Extend the life of shared classroom boxes with endless, buildable challenges that never leave students short a piece.
+          </p>
+        </div>
+        <div class="p-6 rounded-2xl bg-[#F5F5F7] space-y-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#5856D6]">Toy &amp; Brick Brands</p>
+          <h3 class="text-base font-bold">Delightful experiences out of the box</h3>
+          <p class="text-sm text-[#6E6E73] leading-relaxed">
+            Offer your customers interactive, brand-safe building ideas matched to the exact bricks inside every retail set.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Journey -->
+  <section id="journey" class="max-w-6xl mx-auto px-6 py-16">
+    <div class="text-center max-w-xl mx-auto mb-12">
+      <h2 class="text-3xl font-bold tracking-tight">From pile to play in three calm steps.</h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+      <div class="bg-white rounded-[24px] p-8 border border-black/[0.05] space-y-2">
+        <span class="inline-flex w-9 h-9 rounded-full bg-[#007AFF] text-white font-bold text-sm items-center justify-center">1</span>
+        <h3 class="text-base font-bold pt-2">Share Your Bricks</h3>
+        <p class="text-sm text-[#6E6E73]">Add the bricks in your bin—any size, any color, any brand.</p>
+      </div>
+      <div class="bg-white rounded-[24px] p-8 border border-black/[0.05] space-y-2">
+        <span class="inline-flex w-9 h-9 rounded-full bg-[#007AFF] text-white font-bold text-sm items-center justify-center">2</span>
+        <h3 class="text-base font-bold pt-2">Pick Your Creation</h3>
+        <p class="text-sm text-[#6E6E73]">Choose a shape or idea that fits your builder's pace.</p>
+      </div>
+      <div class="bg-white rounded-[24px] p-8 border border-black/[0.05] space-y-2">
+        <span class="inline-flex w-9 h-9 rounded-full bg-[#34C759] text-white font-bold text-sm items-center justify-center">3</span>
+        <h3 class="text-base font-bold pt-2">Build Together</h3>
+        <p class="text-sm text-[#6E6E73]">Follow clear, sturdy steps with every single piece accounted for.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="early-access" class="max-w-4xl mx-auto px-6 py-16">
+    <div class="rounded-[32px] bg-[#1D1D1F] text-white p-10 sm:p-14 text-center space-y-5 shadow-[0_20px_50px_rgba(0,0,0,0.12)]">
+      <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">Ready to play beyond the box?</h2>
+      <p class="text-[15px] text-[#A1A1A6] max-w-lg mx-auto">
+        Simple Blocks is crafted for families, classrooms, and brick lovers everywhere. Follow our progress on GitHub.
+      </p>
+      <div class="pt-2">
+        <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="inline-block px-7 py-3.5 rounded-full bg-white text-[#1D1D1F] hover:bg-[#F5F5F7] text-sm font-semibold transition">
+          View on GitHub
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-black/[0.06] py-8 mt-8">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6E6E73]">
+      <p><strong class="text-[#1D1D1F]">Simple Blocks</strong> — Play Beyond the Box.</p>
+      <p>© 2026 Simple Blocks. All rights reserved.</p>
+    </div>
+  </footer>
+
+</body>
+</html>
